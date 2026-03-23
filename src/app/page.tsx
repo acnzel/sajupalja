@@ -1,65 +1,103 @@
-import Image from "next/image";
+'use client'
+
+import { createClient } from '@/lib/supabase/client'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+
+const EXAMPLES = [
+  {
+    label: '1993년생 여성 · 연애운',
+    preview: '솔직히 말씀드리면 — 일주(日柱)가 임자(壬子)인 당신, 감정 표현이 너무 늦습니다. 상대방이 먼저 지쳐서 떠날 때까지 아무것도 하지 않는 패턴이 반복됩니다.',
+  },
+  {
+    label: '1988년생 남성 · 직장운',
+    preview: '현실적으로는 — 경금(庚金) 일간에 관성(官星) 과다. 조직 생활은 잘 맞지만 상사와 매번 부딪힙니다. 능력은 있는데 인정받지 못하는 이유가 여기 있습니다.',
+  },
+  {
+    label: '2001년생 여성 · 올해 운세',
+    preview: '팩트로 말하면 — 올해 편재(偏財) 대운 진입. 돈이 들어오는 시기 맞습니다. 단, 충동적 지출이 문제입니다. 벌어도 남는 게 없는 한 해가 될 수 있습니다.',
+  },
+]
 
 export default function Home() {
+  const [user, setUser] = useState<{ id: string } | null>(null)
+  const [exampleIdx, setExampleIdx] = useState(0)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data }) => setUser(data.user))
+  }, [])
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setExampleIdx((i) => (i + 1) % EXAMPLES.length)
+    }, 4000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const handleGoogleLogin = async () => {
+    const supabase = createClient()
+    await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/saju`,
+      },
+    })
+  }
+
+  const example = EXAMPLES[exampleIdx]
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="flex flex-col min-h-screen px-4 py-12 max-w-lg mx-auto">
+      <header className="mb-16 text-center">
+        <div className="text-4xl mb-3">☯</div>
+        <h1 className="text-3xl font-bold tracking-tight">팩폭 사주</h1>
+        <p className="mt-2 text-muted-foreground text-sm">사탕발림 없이. 팩트만.</p>
+      </header>
+
+      <section className="mb-12">
+        <p className="text-xs text-muted-foreground uppercase tracking-widest mb-3">예시</p>
+        <div className="border border-border rounded-lg p-5 min-h-[120px]">
+          <p className="text-xs text-primary font-mono mb-2">{example.label}</p>
+          <p className="text-sm leading-relaxed text-foreground/80">{example.preview}</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+        <div className="flex gap-1.5 mt-3 justify-center">
+          {EXAMPLES.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setExampleIdx(i)}
+              className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                i === exampleIdx ? 'bg-primary' : 'bg-border'
+              }`}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          ))}
         </div>
-      </main>
-    </div>
-  );
+      </section>
+
+      <section className="flex flex-col gap-3">
+        {user ? (
+          <Link
+            href="/saju"
+            className="w-full py-4 bg-primary text-primary-foreground rounded-lg font-semibold text-center text-base hover:opacity-90 transition-opacity"
+          >
+            내 사주 분석하기 →
+          </Link>
+        ) : (
+          <button
+            onClick={handleGoogleLogin}
+            className="w-full py-4 bg-primary text-primary-foreground rounded-lg font-semibold text-base hover:opacity-90 transition-opacity"
+          >
+            Google로 시작하기
+          </button>
+        )}
+        <p className="text-center text-xs text-muted-foreground">
+          1회 분석 990원 · 카카오페이 결제
+        </p>
+      </section>
+
+      <footer className="mt-auto pt-16 text-center text-xs text-muted-foreground">
+        <p>팩폭 사주는 오락 목적입니다.</p>
+      </footer>
+    </main>
+  )
 }
