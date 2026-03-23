@@ -3,6 +3,8 @@
 import { createClient } from '@/lib/supabase/client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { Suspense } from 'react'
 
 const EXAMPLES = [
   {
@@ -19,9 +21,11 @@ const EXAMPLES = [
   },
 ]
 
-export default function Home() {
+function HomeContent() {
   const [user, setUser] = useState<{ id: string } | null>(null)
   const [exampleIdx, setExampleIdx] = useState(0)
+  const searchParams = useSearchParams()
+  const loginRequired = searchParams.get('login') === 'required'
 
   useEffect(() => {
     const supabase = createClient()
@@ -49,6 +53,11 @@ export default function Home() {
 
   return (
     <main className="flex flex-col min-h-screen px-4 py-12 max-w-lg mx-auto">
+      {loginRequired && (
+        <div className="mb-6 px-4 py-3 bg-primary/10 border border-primary/30 rounded-lg text-sm text-primary text-center">
+          로그인 후 이용할 수 있습니다
+        </div>
+      )}
       <header className="mb-16 text-center">
         <div className="text-4xl mb-3">☯</div>
         <h1 className="text-3xl font-bold tracking-tight">팩폭 사주</h1>
@@ -99,5 +108,13 @@ export default function Home() {
         <p>팩폭 사주는 오락 목적입니다.</p>
       </footer>
     </main>
+  )
+}
+
+export default function Home() {
+  return (
+    <Suspense>
+      <HomeContent />
+    </Suspense>
   )
 }
